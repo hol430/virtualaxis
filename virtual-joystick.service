@@ -4,11 +4,11 @@ After=multi-user.target
 
 [Service]
 Type=simple
+EnvironmentFile=-/etc/default/virtual-joystick
 ExecStart=/usr/bin/python3 -u /usr/local/bin/virtualjoystick.py
-Restart=always
+Restart=on-failure
 RestartSec=10s
 User=root
-StartLimitIntervalSec=0
 StandardOutput=journal
 StandardError=journal
 

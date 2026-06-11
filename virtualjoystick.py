@@ -2,9 +2,55 @@
 
 import select
 
-from evdev import InputDevice, UInput, ecodes as e
+from evdev import InputDevice, UInput, ecodes as e, list_devices
+import os
 
-joystick_path = "/dev/input/event17"
+CONFIG_VAR = "VIRTUAL_JOYSTICK_PATH"
+
+VENDOR_ID = 0x044f
+PRODUCT_ID = 0xb10a
+
+def get_fallback_device():
+    for path in list_devices():
+        d = InputDevice(path)
+        if d.info.vendor != VENDOR_ID or d.info.product != PRODUCT_ID:
+            continue
+
+        caps = d.capabilities()
+        has_buttons = any(code >= e.BTN_MISC for code in caps.get(e.EV_KEY, []))
+        print()
+        print(path)
+        print("  name:", d.name)
+        print("  phys:", d.phys)
+        print("  uniq:", d.uniq)
+        print("  info:", d.info)
+        print("  joystick_buttons:", has_buttons)
+
+def is_correct_device(device: InputDevice) -> bool:
+    return device.info.vendor == VENDOR_ID and device.info.product == PRODUCT_ID
+
+def get_joystick_path() -> str:
+    """Get the joystick path from the environment variable or choose a default."""
+
+    env_path = os.environ.get(CONFIG_VAR)
+    if env_path is not None:
+        return env_path
+
+    # If no environment variable is set, try to find a suitable joystick device
+    devices = [InputDevice(d) for d in list_devices()]
+    devices = [d for d in devices if is_correct_device(d)]
+    print(f"Found {len(devices)} device{'s' if len(devices) != 1 else ''} matching vendor/product ID")
+
+    for d in devices:
+        caps = d.capabilities()
+        has_buttons = any(code >= e.BTN_MISC for code in caps.get(e.EV_KEY, []))
+        if has_buttons:
+            print(f"Using joystick device: {d.path} ({d.name})")
+            return d.path
+
+    raise RuntimeError(
+        f"No suitable joystick device found. Please set {CONFIG_VAR} "
+        "to the path of your joystick event device.")
 
 def open_input_device(path: str) -> InputDevice:
     """Open an evdev input device and reject non-evdev joystick nodes."""
@@ -57,6 +103,7 @@ def first_button_code(device: InputDevice) -> int | None:
 def main() -> None:
     """Mirror an input joystick into a virtual joystick and remap button 1."""
 
+    joystick_path = get_joystick_path()
     joystick = open_input_device(joystick_path)
 
     virtual_joystick = UInput(

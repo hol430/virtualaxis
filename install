@@ -6,13 +6,14 @@
 set -euo pipefail
 
 # Copy files to destination paths.
-cp 99-virtual-joytsick.rules /usr/lib/udev/rules.d/
+cp 99-virtual-joystick.rules /usr/lib/udev/rules.d/
 
 cp virtualaxis.py /usr/local/bin/
 cp virtual-axis.service /usr/lib/systemd/system/
 
 cp virtualjoystick.py /usr/local/bin/
 cp virtual-joystick.service /usr/lib/systemd/system/
+cp virtual-joystick.default /etc/default/virtual-joystick
 
 # Reload udev rules.
 udevadm control --reload-rules
