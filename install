@@ -5,31 +5,6 @@
 
 set -euo pipefail
 
-# # Copy files to destination paths.
-# cp 99-virtual-joystick.rules /usr/lib/udev/rules.d/
-
-# cp virtualaxis.py /usr/local/bin/
-# cp virtual-axis.service /usr/lib/systemd/system/
-
-# cp virtualjoystick.py /usr/local/bin/
-# cp virtual-joystick.service /usr/lib/systemd/system/
-# cp virtual-joystick.default /etc/default/virtual-joystick
-
-# # Reload udev rules.
-# udevadm control --reload-rules
-# udevadm trigger
-
-# # Reload systemd services.
-# systemctl daemon-reload
-
-# # Enable the services to start at boot.
-# systemctl enable virtual-axis
-# systemctl enable virtual-joystick
-
-# # Restart the services in case they're already running.
-# systemctl restart virtual-axis
-# systemctl restart virtual-joystick
-
 # Get the path to the directory containing this script.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -56,3 +31,7 @@ python3 -m venv "${DEST}/.venv"
 # Install as a user service.
 mkdir -p ~/.config/systemd/user
 cp hosas.service ~/.config/systemd/user/
+
+systemctl --user daemon-reload
+systemctl --user enable --now hosas.service
+systemctl --user reload hosas.service
