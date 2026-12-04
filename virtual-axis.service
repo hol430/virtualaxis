@@ -4,7 +4,6 @@ After=multi-user.target
 
 [Service]
 Type=simple
-ExecStartPre=/bin/systemctl stop virtual-axis.service
 ExecStart=/usr/local/bin/virtualaxis.py
 Restart=on-failure
 RestartSec=10s

@@ -1,17 +1,12 @@
 #!/usr/bin/env python
 
-import evdev
 from evdev import InputDevice, UInput, ecodes as e, AbsInfo
 
 # Replace this with the actual eventX of your pedals
 pedals_path = "/dev/input/by-id/usb-Thrustmaster_T-Rudder_00000000001A-event-if00"
 
-# Replace this with the actual eventX of your desired joystick
-joystick_path = "/dev/input/js1"
-
 # Open the input device
 pedals = InputDevice(pedals_path)
-joystick = InputDevice(joystick_path)
 
 # Set up the virtual joystick
 capabilities = {
