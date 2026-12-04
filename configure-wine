@@ -1,5 +1,22 @@
 #!/usr/bin/env bash
 # Usage: WINEPREFIX=/... WINE_BIN=/... ./configure-wine.sh 'exact physical name' ...
+#
+# Typical names:
+# T-Rudder
+# T.16000M
+# Keychron Q3 System Control
+#
+# E.g.
+# export WINEPREFIX=/home/drew/games/library/star-citizen
+# export PATH="/home/drew/games/library/star-citizen/runners/lug-wine-tkg-git-11.21-1/bin:${PATH}"
+# ./configure-wine "T-Rudder" "T.16000M"
+#
+# An atlernative to this approach would be something like:
+#
+# export SDL_JOYSTICK_BLACKLIST_DEVICES="0x3434/0x0120"
+#
+# That would just need to be added to the star citizen launch script.
+#
 set -euo pipefail
 
 : "${WINEPREFIX:?WINEPREFIX must be set}"
