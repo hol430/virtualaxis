@@ -5,27 +5,54 @@
 
 set -euo pipefail
 
-# Copy files to destination paths.
-cp 99-virtual-joystick.rules /usr/lib/udev/rules.d/
+# # Copy files to destination paths.
+# cp 99-virtual-joystick.rules /usr/lib/udev/rules.d/
 
-cp virtualaxis.py /usr/local/bin/
-cp virtual-axis.service /usr/lib/systemd/system/
+# cp virtualaxis.py /usr/local/bin/
+# cp virtual-axis.service /usr/lib/systemd/system/
 
-cp virtualjoystick.py /usr/local/bin/
-cp virtual-joystick.service /usr/lib/systemd/system/
-cp virtual-joystick.default /etc/default/virtual-joystick
+# cp virtualjoystick.py /usr/local/bin/
+# cp virtual-joystick.service /usr/lib/systemd/system/
+# cp virtual-joystick.default /etc/default/virtual-joystick
 
-# Reload udev rules.
-udevadm control --reload-rules
-udevadm trigger
+# # Reload udev rules.
+# udevadm control --reload-rules
+# udevadm trigger
 
-# Reload systemd services.
-systemctl daemon-reload
+# # Reload systemd services.
+# systemctl daemon-reload
 
-# Enable the services to start at boot.
-systemctl enable virtual-axis
-systemctl enable virtual-joystick
+# # Enable the services to start at boot.
+# systemctl enable virtual-axis
+# systemctl enable virtual-joystick
 
-# Restart the services in case they're already running.
-systemctl restart virtual-axis
-systemctl restart virtual-joystick
+# # Restart the services in case they're already running.
+# systemctl restart virtual-axis
+# systemctl restart virtual-joystick
+
+# Get the path to the directory containing this script.
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Install the HOSAS Python files to the user's home directory.
+DEST="${HOME}/.local/share/hosas"
+
+# Prefer to symlink.
+if [ -L "${DEST}" ]; then
+    echo "HOSAS already installed as a symlink."
+elif [ -d "${DEST}" ]; then
+    echo "Destination directory already exists; overwriting..."
+    cp hosas.py calibration.py requirements.txt config.toml "${DEST}/"
+elif [ -f "${DEST}" ]; then
+    echo "Destination path is a file; refusing to overwrite."
+    exit 1
+else
+    ln -s "${DIR}" "${DEST}"
+fi
+
+# Ensure deps are installed in a virtual environment.
+python3 -m venv "${DEST}/.venv"
+"${DEST}/.venv/bin/python3" -m pip install -r "${DEST}/requirements.txt"
+
+# Install as a user service.
+mkdir -p ~/.config/systemd/user
+cp hosas.service ~/.config/systemd/user/

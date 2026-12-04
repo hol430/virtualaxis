@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Usage: WINEPREFIX=/... WINE_BIN=/... ./configure-wine.sh 'exact physical name' ...
+set -euo pipefail
+
+: "${WINEPREFIX:?WINEPREFIX must be set}"
+WINE_BIN="${WINE_BIN:-wine}"
+KEY="HKCU\Software\Wine\DirectInput\Joysticks"
+if (( $# == 0 )); then
+    "${WINE_BIN}" reg query "${KEY}"
+    exit
+fi
+
+for NAME in "$@"; do
+    if [[ -z "${NAME}" || "${NAME}" == *"HOSAS Virtual Flight Controller"* ]]; then
+        echo "Refusing empty name or virtual HOSAS device: ${NAME}" >&2
+        exit 1
+    fi
+    "${WINE_BIN}" reg add "${KEY}" /v "${NAME}" /t REG_SZ /d disabled /f
+done

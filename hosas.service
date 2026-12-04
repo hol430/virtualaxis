@@ -1,0 +1,13 @@
+[Unit]
+Description=Persistent virtual HOSAS controller
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/hosas
+ExecStart=%h/.local/share/hosas/.venv/bin/python %h/.local/share/hosas/hosas.py %h/.local/share/hosas/config.toml
+ExecReload=/bin/kill -HUP $MAINPID
+# A crash destroys uinput devices. Deliberately do not silently recreate them.
+Restart=no
+
+[Install]
+WantedBy=default.target

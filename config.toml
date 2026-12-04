@@ -1,0 +1,89 @@
+[devices.left]
+path = "/dev/input/by-path/pci-0000:00:14.0-usbv2-0:4:1.0-event-joystick"
+vendor = 0x044f
+product = 0xb10a
+
+[devices.right]
+path = "/dev/input/by-path/pci-0000:00:14.0-usbv2-0:12.1:1.0-event-joystick"
+vendor = 0x044f
+product = 0xb10a
+
+[devices.pedals]
+path = "/dev/input/by-path/pci-0000:00:14.0-usbv2-0:9:1.0-event"
+vendor = 0x044f
+product = 0xb679
+
+[modifier]
+role = "left"
+button = "BTN_TRIGGER"
+key = "KEY_RIGHTCTRL"
+enabled = true
+
+# Optional override: specify the 16 physical button codes in slot order.
+# The default is BTN_TRIGGER through the next 15 codes (0x120..0x12f).
+# [buttons]
+# left = [288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303]
+# right = [288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303]
+
+# Also have on sticks: ABS_HAT0X, ABS_HAT0Y
+
+[axes.strafe_x] # strafe left/right
+role = "left"
+source = "ABS_X"
+# deadzone = 0.03
+# minimum = 100
+# center = 8200
+# maximum = 16250
+invert = false
+
+[axes.strafe_y] # strafe up/down
+role = "left"
+source = "ABS_Y"
+# deadzone = 0.03
+invert = false
+
+[axes.strafe_z] # strafe forward/back
+role = "pedals"
+source = "ABS_Z"
+deadzone = 0.031 # as fraction, distance from center
+# end_deadzone = 0 # as fraction, distance from min/max
+center = 608 # in input units
+invert = false
+
+[axes.yaw]
+role = "right"
+source = "ABS_X"
+# deadzone = 0.03
+invert = false
+
+[axes.pitch]
+role = "right"
+source = "ABS_Y"
+# deadzone = 0.03
+invert = false
+
+[axes.roll]
+role = "left"
+source = "ABS_RZ"
+# deadzone = 0.08
+invert = false
+
+[axes.limiter]
+role = "left"
+source = "ABS_THROTTLE"
+# For the limiter, these are low and high endpoint deadzones, not a center
+# deadzone.
+end_deadzone = 0.02
+# Very generous, so that anywhere near the top is treated as "full throttle".
+deadzone = 0.15
+
+# Thrustmaster seem to have closest-to-user position as the maximum value,
+# but I'd prefer to have closest (=lowest) as the minimum value, and furthest
+# (ie highest) position as max value.
+invert = true
+
+[axes.spare]
+role = "right"
+source = "ABS_RZ"
+# deadzone = 0.08
+invert = false
